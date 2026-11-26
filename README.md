@@ -1,6 +1,6 @@
-# PBNW-CMP MATS — Mine Authorization Tracking System
+# MATS — Mine Authorization Tracking System
 
-Full-stack static web application with a **GitHub Pages frontend** and a **Google Sheets + Google Apps Script backend database**.
+Full-stack web application with a **GitHub Pages frontend** and a **Google Sheets + Google Apps Script backend database**.
 
 ---
 
@@ -78,18 +78,4 @@ pbnw-cmp-mats/
 
 ---
 
-## API Endpoints (`backend/Code.gs`)
 
-| Method | Action | Description |
-| :--- | :--- | :--- |
-| `GET` | `?action=ping` | Public health check (returns service info and `authRequired: true`) |
-| `POST` | `action: "login"` | Verifies `loginId` and `password` and returns a 12-hour HMAC-signed session token |
-| `POST` | `action: "verify"` | Validates an existing session token |
-| `POST` | `action: "list"` | Fetches all worker rows as normalized JSON (requires valid token) |
-| `POST` | `action: "audit"` | Fetches recent entries from `AuditLog` (requires valid token) |
-| `POST` | `action: "create"` | Inserts a new worker record (requires valid token) |
-| `POST` | `action: "update"` | Updates checklist, reference numbers, PDF link, dates, and status in-place (requires valid token) |
-| `POST` | `action: "delete"` | Removes a worker record and logs deletion to `AuditLog` (requires valid token) |
-| `POST` | `action: "seed"` | Batch-inserts baseline workers into `Workers` sheet (requires valid token) |
-
-> **Why `text/plain` for `POST`?** Browsers send an `OPTIONS` preflight for `application/json`, which Google Apps Script Web Apps do not handle. Sending JSON as `Content-Type: text/plain;charset=utf-8` avoids preflight and works natively from GitHub Pages.
