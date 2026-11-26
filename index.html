@@ -223,7 +223,7 @@
                 </button>
                 <button id="mtab-workers" onclick="switchTab('workers')"
                         class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 text-center cursor-pointer">
-                    Authorizations (<span id="mnav-pending-badge">697</span>)
+                    Authorizations (<span id="mnav-pending-badge"></span>)
                 </button>
                 <button id="mtab-policy" onclick="switchTab('policy')"
                         class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 text-center cursor-pointer">
@@ -312,8 +312,8 @@
                         <div>
                             <p class="text-xs font-medium text-slate-500">Authorization Issued</p>
                             <div class="flex items-baseline gap-2 mt-1.5">
-                                <h2 id="kpi-auth-issued" class="text-3xl font-bold text-slate-900 tracking-tight">253</h2>
-                                <span id="kpi-auth-pct" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">26.6%</span>
+                                <h2 id="kpi-auth-issued" class="text-3xl font-bold text-slate-900 tracking-tight">0</h2>
+                                <span id="kpi-auth-pct" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">0%</span>
                             </div>
                         </div>
                         <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -322,9 +322,9 @@
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
                         <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                            <span><strong id="kpi-auth-official" class="text-slate-800">64</strong> Official</span>
+                            <span><strong id="kpi-auth-official" class="text-slate-800">0</strong> Official</span>
                             <span class="text-slate-300">•</span>
-                            <span><strong id="kpi-auth-nonofficial" class="text-slate-800">189</strong> Non-Official</span>
+                            <span><strong id="kpi-auth-nonofficial" class="text-slate-800">0</strong> Non-Official</span>
                         </div>
                         <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                             <div id="kpi-auth-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 26.6%"></div>
@@ -338,9 +338,9 @@
                         <div>
                             <p class="text-xs font-medium text-slate-500">Pending / Not Eligible</p>
                             <div class="flex items-baseline gap-2 mt-1.5">
-                                <h2 id="kpi-eligible-pending" class="text-3xl font-bold text-amber-600 tracking-tight">8</h2>
+                                <h2 id="kpi-eligible-pending" class="text-3xl font-bold text-amber-600 tracking-tight">0</h2>
                                 <span class="text-sm font-normal text-slate-300">/</span>
-                                <h2 id="kpi-not-eligible" class="text-3xl font-bold text-rose-600 tracking-tight">5</h2>
+                                <h2 id="kpi-not-eligible" class="text-3xl font-bold text-rose-600 tracking-tight">0</h2>
                             </div>
                         </div>
                         <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -349,12 +349,12 @@
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-600">
-                            <span><strong id="kpi-eligible-sub" class="text-amber-700">8</strong> Pending</span>
+                            <span><strong id="kpi-eligible-sub" class="text-amber-700">0</strong> Pending</span>
                             <span class="text-slate-300">•</span>
-                            <span><strong id="kpi-not-eligible-sub" class="text-rose-700">5</strong> Not Eligible</span>
+                            <span><strong id="kpi-not-eligible-sub" class="text-rose-700">0</strong> Not Eligible</span>
                         </div>
                         <div class="text-[11px] text-slate-500">
-                            Doc. Received: <strong id="kpi-doc-received" class="text-slate-800">266</strong> (<span id="kpi-doc-received-pct">28.0%</span>)
+                            Doc. Received: <strong id="kpi-doc-received" class="text-slate-800">0</strong> (<span id="kpi-doc-received-pct">0%</span>)
                         </div>
                     </div>
                 </div>
@@ -365,8 +365,8 @@
                         <div>
                             <p class="text-xs font-medium text-slate-500">Doc Not Received</p>
                             <div class="flex items-baseline gap-2 mt-1.5">
-                                <h2 id="kpi-doc-not-received" class="text-3xl font-bold text-slate-900 tracking-tight">684</h2>
-                                <span id="kpi-not-rec-pct" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">72.0%</span>
+                                <h2 id="kpi-doc-not-received" class="text-3xl font-bold text-slate-900 tracking-tight">0</h2>
+                                <span id="kpi-not-rec-pct" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">0%</span>
                             </div>
                         </div>
                         <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
@@ -375,7 +375,7 @@
                     </div>
                     <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
                         <span class="text-slate-500">Yet to Authorize</span>
-                        <span id="kpi-yet-to-auth" class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold">697</span>
+                        <span id="kpi-yet-to-auth" class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold">0</span>
                     </div>
                 </div>
 
