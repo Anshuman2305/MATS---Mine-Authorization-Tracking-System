@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATS - Mine Authorization Tracking System</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#0a1222',
+                            900: '#0f172a',
+                            800: '#1e3a5f',
+                            700: '#274c7c',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900 font-sans antialiased selection:bg-slate-200 selection:text-slate-900 overflow-x-hidden">
+
+    <!-- ========================================================= -->
+    <!-- LOGIN GATE SCREEN                                         -->
+    <!-- ========================================================= -->
+    <div id="login-screen" class="login-backdrop min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 relative">
+        <button type="button" onclick="toggleTheme()"
+                title="Switch Light / Dark Theme" aria-label="Toggle dark mode"
+                class="fixed top-4 right-4 w-9 h-9 rounded-xl border border-slate-200 bg-white/90 backdrop-blur-sm hover:bg-slate-100 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer shadow-xs">
+            <i id="login-theme-icon-moon" class="fa-solid fa-moon text-sm"></i>
+            <i id="login-theme-icon-sun" class="fa-solid fa-sun text-sm hidden text-amber-400"></i>
+        </button>
+
+        <div class="w-full max-w-[420px] minimal-card rounded-3xl p-7 sm:p-9 shadow-xl relative overflow-hidden">
+            <div class="login-top-accent absolute inset-x-0 top-0 h-1"></div>
+
+            <!-- Centered Brand & Portal Header -->
+            <div class="flex flex-col items-center text-center mb-7">
+                <div class="login-brand-badge w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-md mb-4">
+                    <i class="fa-solid fa-helmet-safety text-lg"></i>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-slate-100 text-slate-600 border border-slate-200/80 mb-2.5">
+                    <i class="fa-solid fa-shield-halved text-[10px]"></i>
+                    Authorized Access
+                </span>
+                <h1 class="text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                    PBNW-CMP <span class="text-slate-400 font-normal">/</span> MATS
+                </h1>
+                <p class="text-xs text-slate-500 mt-1 max-w-[280px] leading-relaxed">
+                    Mine Authorization Tracking System — Sign in to access and manage site records.
+                </p>
+            </div>
+
+            <div id="login-error" class="hidden mb-4 px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-xs text-rose-700 font-medium text-center leading-relaxed"></div>
+
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="login-id" class="block text-xs font-semibold text-slate-700 mb-1.5 tracking-wide">
+                        Login ID
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                            <i class="fa-regular fa-user text-xs"></i>
+                        </span>
+                        <input id="login-id" type="text" required autocomplete="username" placeholder="Enter your Login ID"
+                               class="minimal-input w-full pl-9 pr-3.5 py-2.5 text-sm rounded-xl focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5 tracking-wide">
+                        Password
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                            <i class="fa-solid fa-lock text-xs"></i>
+                        </span>
+                        <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your Password"
+                               class="minimal-input w-full pl-9 pr-10 py-2.5 text-sm rounded-xl focus:outline-none">
+                        <button type="button" onclick="toggleLoginPasswordVisibility()" aria-label="Show or hide password"
+                                class="absolute inset-y-0 right-0 px-3.5 text-slate-400 hover:text-slate-700 flex items-center cursor-pointer transition-colors">
+                            <i id="login-password-eye" class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <button id="login-submit-btn" type="submit"
+                            class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-right-to-bracket text-xs"></i>
+                        <span>Sign In</span>
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 text-center">
+                <p class="text-[11px] text-slate-400 leading-normal">
+                    Protected portal • Authorized personnel only
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- AUTHENTICATED APPLICATION SHELL                           -->
+    <!-- ========================================================= -->
+    <div id="app-shell" class="hidden">
+
+    <!-- ========================================================= -->
+    <!-- TOP HEADER & NAVIGATION BAR                               -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/90">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-16 flex items-center justify-between gap-4">
+
+                <!-- Brand Identity -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-helmet-safety text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm sm:text-base font-bold tracking-tight text-slate-900 leading-tight truncate">
+                            PBNW-CMP <span class="text-slate-400 font-normal">/</span> MATS
+                        </div>
+                        <div class="text-[11px] text-slate-500 hidden sm:block truncate">
+                            Mine Authorization Tracking System
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Tabs -->
+                <nav class="hidden md:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70">
+                    <button id="tab-dashboard" onclick="switchTab('dashboard')"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 bg-white text-slate-900 shadow-xs">
+                        <i class="fa-solid fa-chart-pie text-[11px]"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button id="tab-workers" onclick="switchTab('workers')"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-users text-[11px]"></i>
+                        <span>Worker Authorizations</span>
+                        <span id="nav-pending-badge" class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-slate-200/80 text-slate-700">697</span>
+                    </button>
+                    <button id="tab-policy" onclick="switchTab('policy')"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-2 text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-file-lines text-[11px]"></i>
+                        <span>Required Documents</span>
+                    </button>
+                </nav>
+
+                <!-- Right Action Buttons -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Live Sync Pill -->
+                    <div id="sync-status-pill"
+                         title="Google Sheet Backend Connection"
+                         class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-semibold">
+                        <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        <span id="sync-status-text">Demo Mode</span>
+                    </div>
+
+                    <!-- Manual Refresh -->
+                    <button type="button" onclick="syncFromBackend(false)"
+                            title="Sync from Google Sheet" aria-label="Sync from Google Sheet"
+                            class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer">
+                        <i id="sync-refresh-icon" class="fa-solid fa-arrows-rotate text-sm"></i>
+                    </button>
+
+                    <!-- Theme Switch Button -->
+                    <button id="theme-toggle-btn" type="button" onclick="toggleTheme()"
+                            title="Switch Light / Dark Theme" aria-label="Toggle dark mode"
+                            class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer">
+                        <i id="theme-icon-moon" class="fa-solid fa-moon text-sm"></i>
+                        <i id="theme-icon-sun" class="fa-solid fa-sun text-sm hidden text-amber-400"></i>
+                    </button>
+
+                    <button onclick="openAddWorkerModal()"
+                            class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>New Request</span>
+                    </button>
+
+                    <!-- Sign Out Button -->
+                    <button id="logout-btn" type="button" onclick="logout()"
+                            title="Sign Out" aria-label="Sign out"
+                            class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-700 text-xs font-semibold transition-colors cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                        <span class="hidden lg:inline">Sign Out</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Mobile Navigation Tabs -->
+            <div class="md:hidden pb-3 flex items-center gap-1.5 overflow-x-auto">
+                <button id="mtab-dashboard" onclick="switchTab('dashboard')"
+                        class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white text-center cursor-pointer">
+                    Dashboard
+                </button>
+                <button id="mtab-workers" onclick="switchTab('workers')"
+                        class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 text-center cursor-pointer">
+                    Authorizations (<span id="mnav-pending-badge">697</span>)
+                </button>
+                <button id="mtab-policy" onclick="switchTab('policy')"
+                        class="flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 text-center cursor-pointer">
+                    Required Docs
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- MAIN CONTENT CONTAINER                                    -->
+    <!-- ========================================================= -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Setup Prompt Banner (shown only in Demo Mode when URL is not configured) -->
+        <div id="backend-setup-banner" class="hidden mb-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-amber-800">
+                <i class="fa-solid fa-database mt-0.5 sm:mt-0 shrink-0"></i>
+                <span><strong>Demo Mode:</strong> Changes are not saved to Google Sheets yet. Configure <code class="font-mono">APPS_SCRIPT_URL</code> in <code class="font-mono">js/config.js</code> to enable live multi-user persistence.</span>
+            </div>
+        </div>
+
+        <!-- Empty Google Sheet Banner (shown when connected to an empty Sheet) -->
+        <div id="empty-sheet-banner" class="hidden mb-5 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-sky-800">
+                <i class="fa-solid fa-table mt-0.5 sm:mt-0 shrink-0"></i>
+                <span><strong>Google Sheet Connected (Empty):</strong> Your connected spreadsheet currently has 0 worker rows. Populate the 950 baseline records now or add workers manually.</span>
+            </div>
+            <button type="button" onclick="seedGoogleSheetBaseline(false)"
+                    class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0">
+                Seed 950 Baseline Workers
+            </button>
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- TAB 1: DASHBOARD                                      -->
+        <!-- ===================================================== -->
+        <section id="view-dashboard" class="space-y-6">
+
+            <!-- Page Heading -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Manpower &amp; Authorization Overview</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Live reconciled tracking across MDO and NML personnel.</p>
+                </div>
+                <span class="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-600">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Updated: <span id="dash-last-updated" class="text-slate-900 font-semibold"></span>
+                </span>
+            </div>
+
+            <!-- 4 Live KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+                <!-- KPI 1: Total Tracked Site Manpower -->
+                <div class="minimal-card minimal-card-hover rounded-2xl p-5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Total Site Manpower</p>
+                            <h2 id="kpi-total-workers" class="text-3xl font-bold text-slate-900 mt-1.5 tracking-tight">0</h2>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-users text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+                            <span class="inline-flex items-center gap-1.5 text-slate-700">
+                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                                <strong id="kpi-official-count">0</strong> Official
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 text-slate-700">
+                                <span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span>
+                                <strong id="kpi-nonofficial-count">0</strong> Non-Official
+                            </span>
+                        </div>
+                        <div id="kpi-site-total-note" class="text-[11px] text-slate-500">
+                            0 MDO • 0 NML (0 Emp + 0 Con)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Authorization Issued -->
+                <div class="minimal-card minimal-card-hover rounded-2xl p-5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Authorization Issued</p>
+                            <div class="flex items-baseline gap-2 mt-1.5">
+                                <h2 id="kpi-auth-issued" class="text-3xl font-bold text-slate-900 tracking-tight">253</h2>
+                                <span id="kpi-auth-pct" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">26.6%</span>
+                            </div>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-circle-check text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                            <span><strong id="kpi-auth-official" class="text-slate-800">64</strong> Official</span>
+                            <span class="text-slate-300">•</span>
+                            <span><strong id="kpi-auth-nonofficial" class="text-slate-800">189</strong> Non-Official</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="kpi-auth-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 26.6%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Pending / Not Eligible -->
+                <div class="minimal-card minimal-card-hover rounded-2xl p-5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Pending / Not Eligible</p>
+                            <div class="flex items-baseline gap-2 mt-1.5">
+                                <h2 id="kpi-eligible-pending" class="text-3xl font-bold text-amber-600 tracking-tight">8</h2>
+                                <span class="text-sm font-normal text-slate-300">/</span>
+                                <h2 id="kpi-not-eligible" class="text-3xl font-bold text-rose-600 tracking-tight">5</h2>
+                            </div>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-clock text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium text-slate-600">
+                            <span><strong id="kpi-eligible-sub" class="text-amber-700">8</strong> Pending</span>
+                            <span class="text-slate-300">•</span>
+                            <span><strong id="kpi-not-eligible-sub" class="text-rose-700">5</strong> Not Eligible</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500">
+                            Doc. Received: <strong id="kpi-doc-received" class="text-slate-800">266</strong> (<span id="kpi-doc-received-pct">28.0%</span>)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Doc Not Received -->
+                <div class="minimal-card minimal-card-hover rounded-2xl p-5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">Doc Not Received</p>
+                            <div class="flex items-baseline gap-2 mt-1.5">
+                                <h2 id="kpi-doc-not-received" class="text-3xl font-bold text-slate-900 tracking-tight">684</h2>
+                                <span id="kpi-not-rec-pct" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">72.0%</span>
+                            </div>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-file-circle-xmark text-sm"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                        <span class="text-slate-500">Yet to Authorize</span>
+                        <span id="kpi-yet-to-auth" class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold">697</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Interactive Charts Row (2 Cards) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+                <!-- Chart 1: Agency-Wise Status Breakdown -->
+                <div class="lg:col-span-8 minimal-card rounded-2xl p-5 flex flex-col">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">Agency-Wise Status Breakdown</h3>
+                            <p class="text-xs text-slate-500">Authorization status across MDO</p>
+                        </div>
+                        <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-lg self-start sm:self-auto">
+                            <button id="btn-bar-stacked" onclick="setBarMode('stacked')"
+                                    class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all cursor-pointer">
+                                Stacked
+                            </button>
+                            <button id="btn-bar-grouped" onclick="setBarMode('grouped')"
+                                    class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-900 transition-all cursor-pointer">
+                                Grouped
+                            </button>
+                        </div>
+                    </div>
+                    <div class="relative flex-1 min-h-[280px] w-full">
+                        <canvas id="agencyBarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Workforce Status / Category Distribution -->
+                <div class="lg:col-span-4 minimal-card rounded-2xl p-5 flex flex-col">
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">Workforce Distribution</h3>
+                            <p id="doughnut-subtitle" class="text-xs text-slate-500">By Authorization Status</p>
+                        </div>
+                        <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0">
+                            <button id="btn-doughnut-status" onclick="setDoughnutMode('status')"
+                                    class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-900 shadow-2xs transition-all cursor-pointer">
+                                Status
+                            </button>
+                            <button id="btn-doughnut-category" onclick="setDoughnutMode('category')"
+                                    class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-500 hover:text-slate-900 transition-all cursor-pointer">
+                                Category
+                            </button>
+                        </div>
+                    </div>
+                    <div class="relative h-[220px] w-full flex items-center justify-center">
+                        <canvas id="breakdownDoughnutChart"></canvas>
+                    </div>
+                    <div id="doughnut-footer-stats" class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Manpower Summary Table -->
+            <div class="minimal-card rounded-2xl overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h3 class="text-sm sm:text-base font-semibold text-slate-900">Manpower Summary</h3>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">
+                                <span id="table-last-updated">14 Oct 2026</span>
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Live breakdown by agency and category. Select any row to view workers.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- View Mode Toggle -->
+                        <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+                            <button id="btn-view-sheet" onclick="setSummaryView('sheet')"
+                                    class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-2xs transition-all cursor-pointer">
+                                Detailed (Official / Non-Official)
+                            </button>
+                            <button id="btn-view-grouped" onclick="setSummaryView('grouped')"
+                                    class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-900 transition-all cursor-pointer">
+                                Grouped by Agency
+                            </button>
+                        </div>
+
+                        <!-- Export CSV -->
+                        <button onclick="exportManpowerCsv()"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-900 hover:text-white hover:border-slate-900 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                            <i class="fa-solid fa-download text-[11px]"></i>
+                            <span>Export CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                <th class="py-3 px-5">Agency / Category</th>
+                                <th class="py-3 px-3 text-right">Total</th>
+                                <th class="py-3 px-3 text-right">Auth. Issued</th>
+                                <th class="py-3 px-3 text-right">Doc. Received</th>
+                                <th class="py-3 px-3 text-right">Pending</th>
+                                <th class="py-3 px-3 text-right">Not Eligible</th>
+                                <th class="py-3 px-3 text-right">Doc. Not Received</th>
+                                <th class="py-3 px-3 whitespace-nowrap">Latest Review</th>
+                                <th class="py-3 px-5 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Dynamically rendered -->
+                        </tbody>
+                        <tfoot id="summary-table-foot" class="text-sm">
+                            <!-- Sub-Total, NML rows & Grand Total -->
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 2: WORKER AUTHORIZATIONS (PAGINATED)              -->
+        <!-- ===================================================== -->
+        <section id="view-workers" class="hidden space-y-5">
+
+            <!-- Page Heading -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Worker Authorizations</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Search, filter, open scanned doc links, and update authorization statuses.</p>
+                </div>
+                <span id="register-showing-pill" class="self-start sm:self-auto px-3 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+                    
+                </span>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="minimal-card rounded-2xl p-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+
+                    <!-- Search -->
+                    <div class="lg:col-span-3 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input id="filter-search" type="text" oninput="onFilterChange()"
+                               placeholder="Search Name, ID, Medical/VTC/App No..."
+                               class="minimal-input w-full pl-9 pr-3.5 py-2 text-sm rounded-xl focus:outline-none">
+                    </div>
+
+                    <!-- Agency -->
+                    <div class="lg:col-span-2">
+                        <select id="filter-agency" onchange="onFilterChange()"
+                                class="minimal-input w-full px-3 py-2 text-sm rounded-xl focus:outline-none">
+                            <option value="ALL">All Agencies</option>
+                            <option value="TSPPL">TSPPL</option>
+                            <option value="SIPL">SIPL</option>
+                            <option value="SOLAR">SOLAR</option>
+                            <option value="SM DRILL">SM DRILL</option>
+                            <option value="K5">K5</option>
+                            <option value="ABS DRILL">ABS DRILL</option>
+                            <option value="NML (Contractor)">NML (Contractor)</option>
+                            <option value="NML Employee">NML Employee</option>
+                        </select>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="lg:col-span-2">
+                        <select id="filter-category" onchange="onFilterChange()"
+                                class="minimal-input w-full px-3 py-2 text-sm rounded-xl focus:outline-none">
+                            <option value="ALL">All Categories</option>
+                            <option value="Official">Official</option>
+                            <option value="Non-Official">Non-Official</option>
+                        </select>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="lg:col-span-2">
+                        <select id="filter-status" onchange="onFilterChange()"
+                                class="minimal-input w-full px-3 py-2 text-sm rounded-xl focus:outline-none">
+                            <option value="ALL">All Statuses</option>
+                            <option value="Doc Not Received">Doc Not Received</option>
+                            <option value="Not Eligible">Not Eligible</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Authorization Issued">Authorization Issued</option>
+                        </select>
+                    </div>
+
+                    <!-- Link Status + Reset -->
+                    <div class="lg:col-span-3 flex gap-2">
+                        <select id="filter-link" onchange="onFilterChange()"
+                                class="minimal-input flex-1 min-w-0 px-3 py-2 text-sm rounded-xl focus:outline-none">
+                            <option value="ALL">All Links</option>
+                            <option value="ATTACHED">Link Attached</option>
+                            <option value="NONE">Missing Link</option>
+                        </select>
+                        <button onclick="resetFilters()"
+                                class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap">
+                            Reset
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Document Received Date Range Filter -->
+                <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                        <i class="fa-regular fa-calendar text-slate-400"></i>
+                        Doc. Received Date:
+                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <label for="filter-doc-from" class="text-[11px] font-medium text-slate-500">From</label>
+                            <input id="filter-doc-from" type="date" onchange="onFilterChange()"
+                                   class="minimal-input px-2.5 py-1.5 text-xs rounded-lg focus:outline-none text-slate-700 cursor-pointer">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <label for="filter-doc-to" class="text-[11px] font-medium text-slate-500">To</label>
+                            <input id="filter-doc-to" type="date" onchange="onFilterChange()"
+                                   class="minimal-input px-2.5 py-1.5 text-xs rounded-lg focus:outline-none text-slate-700 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Worker Authorizations Table -->
+            <div class="minimal-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                <th class="py-3 px-4">Worker Details</th>
+                                <th class="py-3 px-3">Agency</th>
+                                <th class="py-3 px-3 whitespace-nowrap">Doc. Submitted</th>
+                                <th class="py-3 px-3 whitespace-nowrap">Last Reviewed</th>
+                                <th class="py-3 px-3 whitespace-nowrap">Auth. Given Date</th>
+                                <th class="py-3 px-3">Status</th>
+                                <th class="py-3 px-3">Scanned Doc Link</th>
+                                <th class="py-3 px-3">Checklist</th>
+                                <th class="py-3 px-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workers-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Dynamically rendered rows -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="workers-empty-state" class="hidden py-14 px-6 text-center">
+                    <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-folder-open text-base"></i>
+                    </div>
+                    <h4 class="text-sm font-semibold text-slate-900">No matching workers found</h4>
+                    <p class="text-xs text-slate-500 mt-1">Adjust your search or clear active filters.</p>
+                    <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors cursor-pointer">
+                        Reset Filters
+                    </button>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div id="pagination-bar" class="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div id="pagination-info" class="text-xs text-slate-500">
+                        Showing 1–20 of 950 workers
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-prev-page" onclick="changePage(-1)"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-chevron-left text-[10px]"></i> Prev
+                        </button>
+                        <span id="pagination-page-indicator" class="px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                            Page 1 of 48
+                        </span>
+                        <button id="btn-next-page" onclick="changePage(1)"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+                            Next <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- TAB 3: REQUIRED DOCUMENTS                             -->
+        <!-- ===================================================== -->
+        <section id="view-policy" class="hidden space-y-5 max-w-4xl mx-auto">
+
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Required Documents</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Category-wise document checklists required for worker authorization at NTPC Mines.</p>
+            </div>
+
+            <!-- Two-Column Category Checklists -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+
+                <!-- Official Manpower Checklist -->
+                <div class="minimal-card rounded-2xl overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70">
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-bold text-slate-900">Official Manpower</h2>
+                            <p class="text-[11px] text-slate-500 mt-0.5">4 Mandatory Documents</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap shrink-0">Official</span>
+                    </div>
+                    <ol class="divide-y divide-slate-100 text-sm">
+                        <li class="px-5 py-3.5 flex items-center gap-3 hover:bg-slate-50/60 transition-colors">
+                            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                            <span class="font-medium text-slate-900">Employee Register (Form XIII)</span>
+                        </li>
+                        <li class="px-5 py-3.5 flex items-center gap-3 hover:bg-slate-50/60 transition-colors">
+                            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                            <span class="font-medium text-slate-900">Appointment Letter</span>
+                        </li>
+                        <li class="px-5 py-3.5 flex items-center gap-3 hover:bg-slate-50/60 transition-colors">
+                            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                            <span class="font-medium text-slate-900">Medical (Form VIII)</span>
+                        </li>
+                        <li class="px-5 py-3.5 flex items-center gap-3 hover:bg-slate-50/60 transition-colors">
+                            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                            <span class="font-medium text-slate-900">Education Qualification Doc</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <!-- Non-Official Manpower Checklist -->
+                <div class="minimal-card rounded-2xl overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70">
+                        <div class="min-w-0">
+                            <h2 class="text-sm font-bold text-slate-900">Non-Official Manpower</h2>
+                            <p class="text-[11px] text-slate-500 mt-0.5">5 Mandatory</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 whitespace-nowrap shrink-0">Non-Official</span>
+                    </div>
+                    <ol class="divide-y divide-slate-100 text-sm">
+                        <li class="px-5 py-3.5 flex items-center gap-3 hover:bg-slate-50/60 transition-colors">
+                            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                            <span class="font-medium text-slate-900">Employee Register (Form XIII)</span>
+                        </li>
+                        <li class="px-5 py-3.5 flex items-center gap-3 hover:bg-slate-50/60 transition-colors">
+                            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                            <span class="font-medium text-slate-900">Appointment Letter</span>
+                        </li>
+                        <li class="px-5 py-3.5 flex items-center gap-3 hover:bg-slate-50/60 transition-colors">
+                            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                            <span class="font-medium text-slate-900">Medical (Form VIII)</span>
+                        </li>
+                        <li class="px-5 py-3.5 flex items-center gap-3 hover:bg-slate-50/60 transition-colors">
+                            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                            <span class="font-medium text-slate-900">VTC Certificate</span>
+                        </li>
+                        <li class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">5</span>
+                                <span class="font-medium text-slate-900">Driving License</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">Operator Only</span>
+                        </li>
+                    </ol>
+                </div>
+
+            </div>
+
+            <!-- Minimal Submission Note -->
+            <div class="minimal-card rounded-2xl p-4 flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-link text-xs"></i>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <strong class="font-semibold text-slate-900">Submission Note:</strong> Submit a single merged PDF containing all applicable documents via a Google Drive or OneDrive share link with viewer access enabled.
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE-OVER REVIEW DRAWER                                  -->
+    <!-- ========================================================= -->
+    <div id="drawer-backdrop" onclick="closeReviewDrawer()"
+         class="fixed inset-0 bg-slate-900/30 backdrop-blur-[2px] z-40 hidden transition-opacity"></div>
+
+    <aside id="review-drawer"
+           class="fixed top-0 right-0 z-50 h-screen w-full max-w-xl bg-white border-l border-slate-200 shadow-2xl flex flex-col drawer-panel drawer-closed">
+
+        <!-- Worker Header -->
+        <div class="px-6 py-4 border-b border-slate-200 bg-white flex items-start justify-between gap-3">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span id="drawer-id" class="text-xs font-mono font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md">TSP-OFF-001</span>
+                    <span id="drawer-agency-badge"></span>
+                    <span id="drawer-category"></span>
+                    <span id="drawer-status"></span>
+                </div>
+                <h2 id="drawer-name" class="text-lg font-bold text-slate-900 mt-1.5 truncate">Worker Name</h2>
+                <p id="drawer-role" class="text-xs text-slate-500 truncate">Role / Designation</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                <button id="drawer-delete-btn" type="button" onclick="deleteActiveWorker()" title="Delete worker record" aria-label="Delete worker"
+                        class="p-2 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer">
+                    <i class="fa-regular fa-trash-can text-sm"></i>
+                </button>
+                <button onclick="closeReviewDrawer()" aria-label="Close drawer"
+                        class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-5 bg-slate-50/40">
+
+            <!-- Single Merged PDF File Link Section -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label for="drawer-pdf-url" class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Scanned Doc Link
+                    </label>
+                    <div id="drawer-provider-badge"></div>
+                </div>
+
+                <div class="relative">
+                    <i class="fa-solid fa-link absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input id="drawer-pdf-url" type="url"
+                           oninput="handleDrawerUrlChange(this.value)"
+                           placeholder="Paste Google Drive or OneDrive share link..."
+                           class="minimal-input w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl focus:outline-none text-slate-700">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <a id="drawer-open-link" href="#" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        <span>Open Link ↗</span>
+                    </a>
+                    <button type="button" id="drawer-copy-btn" onclick="copyDrawerLink()"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copy</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Audit Dates Strip -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Audit Dates</span>
+                    <span id="drawer-progress-pill" class="text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md">0/6 Verified</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5">
+                        <label for="drawer-submitted-date" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-600">
+                            Doc. Submitted Date
+                        </label>
+                        <input id="drawer-submitted-date" type="date"
+                               class="w-full text-xs font-semibold text-slate-900 bg-transparent focus:outline-none mt-0.5 cursor-pointer">
+                    </div>
+                    <div class="rounded-xl bg-slate-50/80 border border-slate-200 px-3 py-1.5">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Last Reviewed</span>
+                            <span class="text-[9px] font-semibold uppercase tracking-wide text-slate-400">Auto</span>
+                        </div>
+                        <div id="drawer-last-reviewed-display" class="text-xs font-semibold text-slate-700 mt-1">Not Reviewed</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-300 px-3 py-1.5">
+                        <label for="drawer-auth-date" class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                            Auth. Given Date
+                        </label>
+                        <input id="drawer-auth-date" type="date"
+                               class="w-full text-xs font-semibold text-emerald-700 bg-transparent focus:outline-none mt-0.5 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Reference Numbers & Validity -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Document Reference Details</span>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="drawer-medical-no" class="block text-[11px] font-semibold text-slate-600 mb-1">Medical No.</label>
+                        <input id="drawer-medical-no" type="text" placeholder="e.g., TSC1750"
+                               class="minimal-input w-full px-3 py-1.5 text-xs font-mono rounded-lg focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="drawer-medical-valid" class="block text-[11px] font-semibold text-slate-600 mb-1">Medical Valid Upto</label>
+                        <input id="drawer-medical-valid" type="date"
+                               class="minimal-input w-full px-3 py-1.5 text-xs rounded-lg focus:outline-none text-slate-700 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="drawer-vtc-no" class="block text-[11px] font-semibold text-slate-600 mb-1">VTC No. <span class="text-slate-400 font-normal">(Non-Official)</span></label>
+                        <input id="drawer-vtc-no" type="text" placeholder="e.g., PBNW/VTC/O-TSC 1752/A-MDO:15/62/2026"
+                               class="minimal-input w-full px-3 py-1.5 text-xs font-mono rounded-lg focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="drawer-vtc-valid" class="block text-[11px] font-semibold text-slate-600 mb-1">VTC Valid Upto</label>
+                        <input id="drawer-vtc-valid" type="date"
+                               class="minimal-input w-full px-3 py-1.5 text-xs rounded-lg focus:outline-none text-slate-700 cursor-pointer">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="drawer-app-letter-no" class="block text-[11px] font-semibold text-slate-600 mb-1">Appointment Letter No.</label>
+                    <input id="drawer-app-letter-no" type="text" placeholder="e.g., SIPL/APP/2026-2027/201"
+                           class="minimal-input w-full px-3 py-1.5 text-xs font-mono rounded-lg focus:outline-none">
+                </div>
+            </div>
+
+            <!-- Simple Statutory Checklist -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2.5">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Document Checklist</h3>
+                        <div id="drawer-subtype-toggle" class="hidden inline-flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200/80">
+                            <button type="button" id="btn-subtype-operator" onclick="setDrawerSubType('Operator')"
+                                    class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer">
+                                Operator
+                            </button>
+                            <button type="button" id="btn-subtype-nonop" onclick="setDrawerSubType('Non-Operator')"
+                                    class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer">
+                                Helper / Others
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="markAllDocsVerified()"
+                            class="text-xs font-semibold text-slate-700 hover:text-slate-900 hover:underline cursor-pointer">
+                        Mark All Verified
+                    </button>
+                </div>
+                <div id="drawer-checklist" class="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden bg-white">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Drawer Action Footer (4 Direct Status Buttons) -->
+        <div class="px-6 py-4 border-t border-slate-200 bg-white space-y-2.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Set Status &amp; Save</div>
+            <div id="drawer-action-buttons" class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="saveWorkerStatus('Doc Not Received')"
+                        class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-file-circle-xmark text-slate-400"></i>
+                    <span>Doc Not Received</span>
+                </button>
+                <button type="button" onclick="saveWorkerStatus('Not Eligible')"
+                        class="px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    <span>Not Eligible</span>
+                </button>
+                <button type="button" onclick="saveWorkerStatus('Pending')"
+                        class="px-3 py-2.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>Pending</span>
+                </button>
+                <button type="button" onclick="saveWorkerStatus('Authorization Issued')"
+                        class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Authorization Issued</span>
+                </button>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- ========================================================= -->
+    <!-- "+ SUBMIT NEW REQUEST" MODAL                              -->
+    <!-- ========================================================= -->
+    <div id="add-worker-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/35 backdrop-blur-[2px]">
+        <div class="bg-white border border-slate-200 shadow-2xl rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">New Authorization Request</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Add a worker record under any site agency</p>
+                </div>
+                <button type="button" onclick="closeAddWorkerModal()" aria-label="Close modal"
+                        class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <form id="add-worker-form" onsubmit="handleAddWorkerSubmit(event)" class="p-6 space-y-4 overflow-y-auto">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="add-name" class="block text-xs font-semibold text-slate-600 mb-1.5">Full Name *</label>
+                        <input id="add-name" type="text" required placeholder="e.g., Rakesh Kumar Mahato"
+                               class="minimal-input w-full px-3.5 py-2 text-sm rounded-xl focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="add-emp-id" class="block text-xs font-semibold text-slate-600 mb-1.5">Employee ID *</label>
+                        <input id="add-emp-id" type="text" required placeholder="e.g., TSP-OFF-099"
+                               class="minimal-input w-full px-3.5 py-2 text-sm font-mono rounded-xl focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="add-agency" class="block text-xs font-semibold text-slate-600 mb-1.5">Agency *</label>
+                        <select id="add-agency" required class="minimal-input w-full px-3.5 py-2 text-sm rounded-xl focus:outline-none">
+                            <option value="TSPPL">TSPPL</option>
+                            <option value="SIPL">SIPL</option>
+                            <option value="SOLAR">SOLAR</option>
+                            <option value="SM DRILL">SM DRILL</option>
+                            <option value="K5">K5</option>
+                            <option value="ABS DRILL">ABS DRILL</option>
+                            <option value="NML (Contractor)">NML (Contractor)</option>
+                            <option value="NML Employee">NML Employee</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="add-status" class="block text-xs font-semibold text-slate-600 mb-1.5">Status *</label>
+                        <select id="add-status" required class="minimal-input w-full px-3.5 py-2 text-sm rounded-xl focus:outline-none">
+                            <option value="Doc Not Received" selected>Doc Not Received</option>
+                            <option value="Not Eligible">Not Eligible</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Authorization Issued">Authorization Issued</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="block text-xs font-semibold text-slate-600 mb-1.5">Category *</span>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="add-category" value="Official" onchange="toggleAddSubTypeField()" class="peer sr-only">
+                            <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-center transition-all peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900">
+                                <div class="text-xs font-semibold">Official</div>
+                                <div class="text-[10px] opacity-75 mt-0.5">4 Required Docs</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="add-category" value="Non-Official" checked onchange="toggleAddSubTypeField()" class="peer sr-only">
+                            <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-center transition-all peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900">
+                                <div class="text-xs font-semibold">Non-Official</div>
+                                <div class="text-[10px] opacity-75 mt-0.5">4–5 Required Docs</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="add-subtype-wrapper">
+                    <span class="block text-xs font-semibold text-slate-600 mb-1.5">Non-Official Type *</span>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="add-subtype" value="Operator" checked class="peer sr-only">
+                            <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-center transition-all peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900">
+                                <div class="text-xs font-semibold">Operator</div>
+                                <div class="text-[10px] opacity-75 mt-0.5">Driving License Required</div>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="add-subtype" value="Non-Operator" class="peer sr-only">
+                            <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-center transition-all peer-checked:bg-slate-900 peer-checked:text-white peer-checked:border-slate-900">
+                                <div class="text-xs font-semibold">Helper / Others</div>
+                                <div class="text-[10px] opacity-75 mt-0.5">Driving License Not Required</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="add-role" class="block text-xs font-semibold text-slate-600 mb-1.5">Role / Designation *</label>
+                    <input id="add-role" type="text" required oninput="syncSubTypeFromRole(this.value)" placeholder="e.g., Tipper Operator, Drill Helper, Mining Sirdar..."
+                           list="role-suggestions"
+                           class="minimal-input w-full px-3.5 py-2 text-sm rounded-xl focus:outline-none">
+                    <datalist id="role-suggestions">
+                        <option value="Shift In-charge">
+                        <option value="Mining Sirdar">
+                        <option value="Overman">
+                        <option value="Safety Supervisor">
+                        <option value="Tipper Operator">
+                        <option value="Excavator Operator">
+                        <option value="Drill Helper">
+                        <option value="Blaster Helper">
+                        <option value="Fitter">
+                    </datalist>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="add-submitted-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Doc. Submitted Date</label>
+                        <input id="add-submitted-date" type="date"
+                               class="minimal-input w-full px-3.5 py-2 text-sm rounded-xl focus:outline-none text-slate-700 cursor-pointer">
+                    </div>
+                    <div>
+                        <label for="add-auth-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Authorization Date</label>
+                        <input id="add-auth-date" type="date"
+                               class="minimal-input w-full px-3.5 py-2 text-sm rounded-xl focus:outline-none text-slate-700 cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Document Reference Numbers -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="add-medical-no" class="block text-xs font-semibold text-slate-600 mb-1.5">Medical No.</label>
+                        <input id="add-medical-no" type="text" placeholder="e.g., TSC1750"
+                               class="minimal-input w-full px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="add-medical-valid" class="block text-xs font-semibold text-slate-600 mb-1.5">Medical Valid Upto</label>
+                        <input id="add-medical-valid" type="date"
+                               class="minimal-input w-full px-3.5 py-2 text-sm rounded-xl focus:outline-none text-slate-700 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="add-vtc-no" class="block text-xs font-semibold text-slate-600 mb-1.5">VTC No. <span class="text-slate-400 font-normal">(Non-Official)</span></label>
+                        <input id="add-vtc-no" type="text" placeholder="e.g., PBNW/VTC/O-TSC 1752/A-MDO:15/62/2026"
+                               class="minimal-input w-full px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="add-vtc-valid" class="block text-xs font-semibold text-slate-600 mb-1.5">VTC Valid Upto</label>
+                        <input id="add-vtc-valid" type="date"
+                               class="minimal-input w-full px-3.5 py-2 text-sm rounded-xl focus:outline-none text-slate-700 cursor-pointer">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="add-app-letter-no" class="block text-xs font-semibold text-slate-600 mb-1.5">Appointment Letter No.</label>
+                    <input id="add-app-letter-no" type="text" placeholder="e.g., SIPL/APP/2026-2027/201"
+                           class="minimal-input w-full px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl focus:outline-none">
+                </div>
+
+                <div class="space-y-2 pt-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="add-pdf-url" class="block text-xs font-semibold text-slate-600">
+                            Scanned Document Link
+                        </label>
+                        <div id="add-provider-badge"></div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                        <input id="add-pdf-url" type="url" oninput="updateAddModalLinkPreview(this.value)"
+                               placeholder="https://drive.google.com/file/d/... or https://1drv.ms/..."
+                               class="minimal-input flex-1 px-3.5 py-2 text-xs sm:text-sm font-mono rounded-xl focus:outline-none">
+                        <a id="add-test-link" href="#" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-400 border border-slate-200 pointer-events-none shrink-0 whitespace-nowrap">
+                            Test Link ↗
+                        </a>
+                    </div>
+                </div>
+
+            </form>
+
+            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50/60 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeAddWorkerModal()"
+                        class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors cursor-pointer">
+                    Cancel
+                </button>
+                <button id="add-submit-btn" type="submit" form="add-worker-form"
+                        class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors cursor-pointer">
+                    Submit Request
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    </div><!-- /#app-shell -->
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Application Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/seed.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
